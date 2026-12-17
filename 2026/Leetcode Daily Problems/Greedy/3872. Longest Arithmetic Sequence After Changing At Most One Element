@@ -1,0 +1,88 @@
+You are given an integer array nums.
+
+A subarray is arithmetic if the difference between consecutive elements in the subarray is constant.
+
+You can replace at most one element in nums with any integer. Then, you select an arithmetic subarray from nums.
+
+Return an integer denoting the maximum length of the arithmetic subarray you can select.
+
+ 
+
+Example 1:
+
+Input: nums = [9,7,5,10,1]
+
+Output: 5
+
+Explanation:
+
+Replace nums[3] = 10 with 3. The array becomes [9, 7, 5, 3, 1].
+Select the subarray [9, 7, 5, 3, 1], which is arithmetic because consecutive elements have a common difference of -2.
+Example 2:
+
+Input: nums = [1,2,6,7]
+
+Output: 3
+
+Explanation:
+
+Replace nums[0] = 1 with -2. The array becomes [-2, 2, 6, 7].
+Select the subarray [-2, 2, 6, 7], which is arithmetic because consecutive elements have a common difference of 4.
+ 
+
+Constraints:
+
+4 <= nums.length <= 10^5
+1 <= nums[i] <= 10^5
+
+Code: // O(n ^ 2)
+
+class Solution {
+    public int longestArithmetic(int[] nums) {
+        int n = nums.length;
+        int result = 3; //4 <= nums.length <= 10^5
+        int len = 2;
+        // Case 1: Extend existing arithmetic subarrays by replacing one element
+        for (int i = 2; i < n; i++) {
+            if (nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2]) {
+                len++;
+            } else {
+                len = 2;
+            }
+            result = Math.max(result, Math.min(n, len + 1));
+        }
+        // Case 2: Merge left and right arithmetic subarrays
+        // by replacing the middle element
+        for (int i = 1; i < n - 1; i++) {
+            int diff = nums[i + 1] - nums[i - 1];
+            // The required common difference must be an integer
+            if (diff % 2 != 0) {
+                continue;
+            }
+            diff /= 2;
+            // Middle element already has the required value
+            if (nums[i] - nums[i - 1] == diff) {
+                continue;
+            }
+            // Count consecutive elements on the left
+            int left = 1;
+            for (int j = i - 1; j > 0; j--) {
+                if (nums[j] - nums[j - 1] != diff) {
+                    break;
+                }
+                left++;
+            }
+            // Count consecutive elements on the right
+            int right = 1;
+            for (int j = i + 1; j < n - 1; j++) {
+                if (nums[j + 1] - nums[j] != diff) {
+                    break;
+                }
+                right++;
+            }
+            // Include the replaced middle element
+            result = Math.max(result, left + 1 + right);
+        }
+        return result;
+    }
+}
