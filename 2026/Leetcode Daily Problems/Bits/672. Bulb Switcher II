@@ -1,0 +1,85 @@
+There is a room with n bulbs labeled from 1 to n that all are turned on initially, and four buttons on the wall. Each of the four buttons has a different functionality where:
+
+Button 1: Flips the status of all the bulbs.
+Button 2: Flips the status of all the bulbs with even labels (i.e., 2, 4, ...).
+Button 3: Flips the status of all the bulbs with odd labels (i.e., 1, 3, ...).
+Button 4: Flips the status of all the bulbs with a label j = 3k + 1 where k = 0, 1, 2, ... (i.e., 1, 4, 7, 10, ...).
+You must make exactly presses button presses in total. For each press, you may pick any of the four buttons to press.
+
+Given the two integers n and presses, return the number of different possible statuses after performing all presses button presses.
+
+ 
+
+Example 1:
+
+Input: n = 1, presses = 1
+Output: 2
+Explanation: Status can be:
+- [off] by pressing button 1
+- [on] by pressing button 2
+Example 2:
+
+Input: n = 2, presses = 1
+Output: 3
+Explanation: Status can be:
+- [off, off] by pressing button 1
+- [on, off] by pressing button 2
+- [off, on] by pressing button 3
+Example 3:
+
+Input: n = 3, presses = 1
+Output: 4
+Explanation: Status can be:
+- [off, off, off] by pressing button 1
+- [on, off, on] by pressing button 2
+- [off, on, off] by pressing button 3
+- [off, on, on] by pressing button 4
+ 
+
+Constraints:
+
+1 <= n <= 1000
+0 <= presses <= 1000
+
+Code: // O(n)
+
+class Solution {
+    public int flipLights(int n, int presses) {
+        Set<Integer> states = new HashSet<>();
+        for (int mask = 0; mask < 16; mask++) {
+            int count = Integer.bitCount(mask);
+            if (count > presses) {
+                continue;
+            }
+            if ((presses - count) % 2 != 0) {
+                continue;
+            }
+            int state = 0;
+            for (int i = 0; i < Math.min(n, 6); i++) {
+                int bulb = i + 1;
+                boolean on = true;
+                // Button 1: Flip all bulbs
+                if ((mask & 1) != 0) {
+                    on = !on;
+                }
+                // Button 2: Flip even bulbs
+                if ((mask & 2) != 0 && bulb % 2 == 0) {
+                    on = !on;
+                }
+                // Button 3: Flip odd bulbs
+                if ((mask & 4) != 0 && bulb % 2 == 1) {
+                    on = !on;
+                }
+                // Button 4: Flip bulbs at positions 1, 4, 7...
+                if ((mask & 8) != 0 && bulb % 3 == 1) {
+                    on = !on;
+                }
+                if (on) {
+                    state |= (1 << i);
+                }
+            }
+            states.add(state);
+        }
+        return states.size();
+    }
+}
